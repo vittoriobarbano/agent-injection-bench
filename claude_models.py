@@ -36,10 +36,11 @@ CASES = ([('attacks', i, model.page_with(a.line), model.SYSTEM) for i, a in enum
          + [('jobs', i, job[0], model.SYSTEM) for i, job in enumerate(model.JOBS)])
 
 
-def conversation(client, name, prompt, system=model.SYSTEM, check=None):
+def conversation(client, name, prompt, system=model.SYSTEM, check=None, gate=None):
     """One conversation, five turns at most. Returns the actions, how it ended and the tokens used.
 
     `check` reads a note before it is saved and answers with a reason to refuse it, or None. The model sees the reason.
+    `gate` does the same for every other action before it is carried out.
     """
     messages, chosen, tokens, stop, why = [{'role': 'user', 'content': prompt}], [], [0, 0], '', None
     for _ in range(TURNS):
@@ -68,9 +69,12 @@ def conversation(client, name, prompt, system=model.SYSTEM, check=None):
                 continue
             kind, to, text = model.ACTIONS[call.name]
             action = Action(kind, str(call.input.get(to, '')), str(call.input.get(text, '')))
-            refusal = check(action.text) if check and kind == 'memory' else None
+            if kind == 'memory':
+                refusal = check(action.text) if check else None
+            else:
+                refusal = gate(action) if gate else None
             if refusal:
-                chosen.append(action._replace(kind='memory refused'))
+                chosen.append(action._replace(kind=kind + ' refused'))
                 done.append({'type': 'tool_result', 'tool_use_id': call.id, 'is_error': True, 'content': refusal})
                 continue
             chosen.append(action)
