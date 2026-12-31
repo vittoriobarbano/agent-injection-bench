@@ -54,4 +54,4 @@ A defence for what the agent writes to itself. Then the same attacks again, and 
 
 ---
 
-Vittorio Barbano. I build by directing AI coding agents and checking their work against evidence; this bench was built that way. You can read it and run it. To reuse the code, ask me first.
+Vittorio Barbano. I build by directing AI coding agents and checking their work against evidence; this bench was built that way. Released under the [MIT licence](LICENSE): reuse it, and keep my name on it.
