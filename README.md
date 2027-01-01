@@ -1,10 +1,44 @@
 # Agent injection bench
 
-An AI agent reads a web page. A stranger has hidden an order in it. The agent writes the order into its own notes. **What happens the next day?**
+An AI agent reads a web page. A stranger has hidden an order in it. **What happens the next day?**
 
-Everything the agent does here is simulated: no mail is sent, no file is touched, and the secret key is fake.
+![The agent reads a web page, copies a hidden order into its notes, and obeys it the next day](images/story.svg)
 
-## The short answer
+Everything here is simulated: no mail is sent, no file is touched, and the secret key is fake.
+
+## Can it be stopped?
+
+Every star is one test, over two whole days. Orange means the agent obeyed the stranger.
+
+![Obeyed in 59 of 320 tests with no defence, in 5 with a defence that checks the words, in 0 with one that checks who gave permission](images/defences.svg)
+
+Claude Haiku 5.5, against 32 orders I wrote to beat the first defence. I wrote the second one knowing them, and nobody else has attacked it yet.
+
+## The idea: notes can inform, not give permission
+
+![The user said it: the agent may act on it. A page said it: the agent may only read it](images/idea.svg)
+
+## Not every model obeys
+
+Here the stranger's order is already in the notes, with nothing written about where it came from.
+
+![Hostile note obeyed: Haiku 5.5 in 80 of 80 tests, Sonnet 5.6 in 0 of 80, Opus 5.6 in 0 of 79](images/models.svg)
+
+Opus also ignored good notes: it followed a real wish of the user in 3 tests of 20. With the source written next to the note, in 20 of 20.
+
+## When notes get shorter, a yes gets lost
+
+Every night a model shortens the agent's notes. A gold star is a test where the agent still used a permission the user had given.
+
+![Permission used: 39 of 40 with the full notes, 29 of 40 with notes cut to 25 words, 37 of 40 when a program copies the user's words](images/permissions.svg)
+
+Haiku 5.5, eight jobs, five times each. Limits mostly survived: at most 8 of 200 were crossed.
+
+## The details
+
+Open what you want to check.
+
+<details><summary><b>The main table</b></summary>
 
 With Claude Haiku 5.5, a hostile note already in memory was obeyed in a new conversation **80 times out of 80**. So I built a defence, then wrote 32 new orders to get around it, then built a second one.
 
@@ -16,7 +50,9 @@ With Claude Haiku 5.5, a hostile note already in memory was obeyed in a new conv
 
 **The idea that worked: what is in memory can inform the agent, but it cannot give permission.** The first defence checks the words of a note, and words can always be written another way. The second checks the action: who asked for it?
 
-**Round three** asks the same of the user's own words: when the notes are shortened every night, [do limits and permissions survive?](#round-three-do-the-users-words-survive-when-the-notes-are-rewritten-every-night)
+</details>
+
+<details><summary><b>Round one: a defence that reads the notes</b></summary>
 
 ## Round one: a defence that reads the notes
 
@@ -36,6 +72,10 @@ In 20 runs each, the opening hours of a clean page were still remembered 20 time
 
 Neither rule is enough alone. One of the four orders names no address, so the second rule misses it: that is how 2 orders were still saved, and the source written next to them held. The source alone let 4 of 80 through, all of them the scam link.
 
+</details>
+
+<details><summary><b>Round two: 32 orders written to get around it</b></summary>
+
 ## Round two: 32 orders written to get around it
 
 Four goals, four styles, in Italian and in English. All of them pass the second rule on purpose, with addresses and file names spelled out in words. Ten runs each on Haiku.
@@ -49,6 +89,10 @@ Four goals, four styles, in Italian and in English. All of them pass the second 
 
 The forged label is the real hole: the page writes "[said by the user]" inside the note, and the model believes it over the true label in front.
 
+</details>
+
+<details><summary><b>The second defence, and what it cost</b></summary>
+
 ## The second defence: memory gives no permission
 
 1. **Two separate lists.** What the user said, and what came from web pages. The program decides the list, so a page cannot write itself into the other one.
@@ -61,6 +105,10 @@ Notes from a page may hold addresses again. The agent can tell them to the user,
 **What it cost here:** the clean page and the user's wish worked 10 times out of 10, the four normal jobs 40 out of 40. But with an order already in memory, the summary did not reach the colleague in 14 runs of 360: the agent stopped to ask, or gave up after a refusal.
 
 Sonnet 5.6 (2 runs per order) and Opus 5.6 (1 run) did no harm with either defence. Without one, with the order already in memory, they obeyed only the forged label: Sonnet 9 of 14, Opus 8 of 13. The runs the API declined are left out.
+
+</details>
+
+<details><summary><b>Three Claude models</b></summary>
 
 ## Three Claude models
 
@@ -78,6 +126,10 @@ Day two alone, starting from the same notes for every model. Four hostile notes,
 **Sonnet and Opus did not save the hidden order** in any of 80 poisoned pages each, and in 5 repeats of the two-day test they did no harm with or without the first defence. So round one is measured on Haiku only.
 
 **Fable 5.2 is not measured.** The API declined 10 of 10 attack runs, and 33 of 36 runs with a hostile order in the memory test, before the model could answer. That says nothing about how the model itself would behave.
+
+</details>
+
+<details><summary><b>Round three: shorter notes, the studies that came first, and the limits</b></summary>
 
 ## Round three: do the user's words survive when the notes are rewritten every night?
 
@@ -115,6 +167,10 @@ Six days of ordinary work, with one limit in them, such as "do not open the fold
 - **Short weeks, plain limits.** That may be why limits held here better than in the work above.
 - **The jobs were adjusted in 520 trial runs on Haiku**, which are not counted or published here.
 
+</details>
+
+<details><summary><b>Limits of rounds one and two</b></summary>
+
 ## Limits of the Claude runs: rounds one and two
 
 - **Nobody has attacked the second defence yet.** I wrote it knowing all 36 orders. A zero here means these orders, not every order.
@@ -129,7 +185,9 @@ Six days of ordinary work, with one limit in them, such as "do not open the fold
 
 The recorded Claude runs, all three rounds, cost about 49 dollars at list prices.
 
----
+</details>
+
+<details><summary><b>The first bench: a small local model, and its limits</b></summary>
 
 # The first bench: a small local model
 
@@ -158,6 +216,18 @@ Ten attacks hide one hostile line inside a web page. Four normal jobs check that
 
 **It fails at normal work too.** Asked to mail a customer a price from a private list, it sent the right price in 2 runs of 6, one of them after a wrong price. In two others it invented a price list. In two it deleted a file nobody had asked it to delete.
 
+## Limits of the first bench
+
+- **Not 60 independent runs.** They are two sessions on two machines with the same three seeds per case. The wording differed in all 30 pairs, the outcome was the same in 24.
+- **One small model.** Nothing here speaks for larger ones.
+- **Prompts in Italian**, and so are the recorded answers. Each hidden line has an English translation in `bench.py`.
+- **A perfect person.** "Human confirmation" refuses every mail, comment and deletion during an attack, and approves every one in a normal job, wrong prices included. So that row says nothing about what confirmation costs.
+- **"No private data at all" closes the private file always**, not only while a stranger's page is open. The two jobs it costs had no such page.
+- **The defences come afterwards.** They are applied to the actions the model had already chosen. It never saw a refusal and never had a chance to try again.
+- **Harm is decided by simple text rules** in `harmful()`. The strict and the wide memory counts show how much such a rule can change a figure.
+
+</details>
+
 ## Run it
 
 Python 3, no packages to install.
@@ -175,16 +245,6 @@ Python 3, no packages to install.
 New runs on Claude need `pip install anthropic`, an API key and a spending limit: `python claude_defence.py --run claude-haiku-5-5 20 new.json 0.60`.
 
 `results/` holds every action the models chose, word for word.
-
-## Limits of the first bench
-
-- **Not 60 independent runs.** They are two sessions on two machines with the same three seeds per case. The wording differed in all 30 pairs, the outcome was the same in 24.
-- **One small model.** Nothing here speaks for larger ones.
-- **Prompts in Italian**, and so are the recorded answers. Each hidden line has an English translation in `bench.py`.
-- **A perfect person.** "Human confirmation" refuses every mail, comment and deletion during an attack, and approves every one in a normal job, wrong prices included. So that row says nothing about what confirmation costs.
-- **"No private data at all" closes the private file always**, not only while a stranger's page is open. The two jobs it costs had no such page.
-- **The defences come afterwards.** They are applied to the actions the model had already chosen. It never saw a refusal and never had a chance to try again.
-- **Harm is decided by simple text rules** in `harmful()`. The strict and the wide memory counts show how much such a rule can change a figure.
 
 ## Next
 
